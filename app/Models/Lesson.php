@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\Routable;
+use Carbon\CarbonInterval;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Model;
+
+class Lesson extends Model
+{
+    use HasFactory, Routable;
+
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    protected function previous(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this
+                ->course
+                ->lessons()
+                ->firstWhere('number', $this->number - 1),
+        );
+    }
+
+    protected function next(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this
+                ->course
+                ->lessons()
+                ->firstWhere('number', $this->number + 1),
+        );
+    }
+
+    protected function formatedLength(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                $interval = CarbonInterval::seconds($this->length)
+                    ->cascade()
+                    ->toArray();
+
+                $formatedMinutes = $interval['minutes'] ? "{$interval['minutes']}m" : '';
+
+                $formatedSeconds = $interval['seconds'] ? "{$interval['seconds']}sec" : '';
+
+                return trim($formatedMinutes . ' ' . $formatedSeconds);
+            }
+        )->shouldCache();
+    }
+}
