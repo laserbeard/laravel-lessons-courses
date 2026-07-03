@@ -8,6 +8,7 @@
                 $rejectedRouteNames[]= 'login';
             }else{
                 $rejectedRouteNames[]= 'profile';
+                $rejectedRouteNames[]= 'logout';
             }
             return in_array($routeName, $rejectedRouteNames);
         }
@@ -20,8 +21,25 @@
     <ul class="flex gap-8">
 
         @foreach ($items as $routeName => $label)
-            <x-nav.item :href="route($routeName)" :is-active="request()->routeIs($routeName)">{{ $label }}</x-nav.item>
+            <x-nav.item :href="route($routeName)" :is-active="request()->routeIs($routeName)">
+                
+                @if ($routeName === 'logout')
+
+                <form action="{{ route($routeName) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="cursor-pointer">Logout</button>
+                </form>
+
+                @else
+                
+                {{ $label }}
+
+                @endif
+            
+                
+            </x-nav.item>
         @endforeach
 
     </ul>
 </nav>
+

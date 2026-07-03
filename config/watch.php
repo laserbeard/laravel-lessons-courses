@@ -8,6 +8,7 @@ return [
         'profile' => 'Profile',
         'login' => 'Login',
         'register' => 'Register',
+        'logout' => 'Logout',
         'terms' => 'Terms',
         'privacy' => 'Privacy'
     ],
